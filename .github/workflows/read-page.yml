@@ -1,4 +1,4 @@
-name: Read webpage
+name: Read vless page
 
 on:
   schedule:
