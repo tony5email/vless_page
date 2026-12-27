@@ -13,22 +13,30 @@ with urlopen(request, timeout=20) as response:
     html = response.read()
 
 soup = BeautifulSoup(html, "html.parser")
-container = soup.select_one(CONTAINER_SELECTOR)
+container = soup.select_one(
+    "body > div > div > div > div.col-md-9 > div > div.row.xcblog-blog-list"
+)
 
 if container is None:
-    raise RuntimeError(f"找不到指定容器：{CONTAINER_SELECTOR}")
+    raise RuntimeError("找不到文章列表")
 
+# 从列表的直接子元素中取第一个文章卡片
 first_item = next(
-    (child for child in container.children if getattr(child, "name", None)),
+    (
+        child for child in container.children
+        if getattr(child, "name", None)
+        and "xcblog-blog-item" in child.get("class", [])
+    ),
     None,
 )
 
 if first_item is None:
-    raise RuntimeError("容器中没有找到第一个元素")
+    raise RuntimeError("文章列表中没有找到文章卡片")
 
-link = first_item.find("a", href=TARGET_HREF)
+# 在文章卡片的任意嵌套层级中找第一个链接
+link = first_item.select_one("a.xcblog-blog-url[href]")
 
 if link is None:
-    raise RuntimeError(f"第一个元素中找不到目标链接：{TARGET_HREF}")
+    raise RuntimeError("第一个文章卡片中没有找到链接")
 
 print(link["href"])
